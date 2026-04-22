@@ -1,10 +1,43 @@
 :root {
-    color-scheme: light;
+    color-scheme: dark;
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 16px;
     line-height: 1.6;
-    color: #1f2937;
+    color: #e2e8f0;
+    background: #0b1120;
+    --bg: #080a14;
+    --surface: rgba(12, 18, 32, 0.92);
+    --surface-soft: rgba(14, 21, 40, 0.82);
+    --surface-strong: rgba(8, 12, 20, 0.96);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: rgba(148, 163, 184, 0.16);
+    --primary: #38bdf8;
+    --primary-strong: #0ea5e9;
+    --card: rgba(17, 24, 39, 0.85);
+    --highlight: rgba(56, 189, 248, 0.12);
+    --shadow: rgba(0, 0, 0, 0.3);
+}
+
+body.light-theme {
+    color-scheme: light;
+    color: #111827;
     background: #f8fafc;
+}
+
+body.light-theme {
+    --bg: #f8fafc;
+    --surface: rgba(255, 255, 255, 0.92);
+    --surface-soft: rgba(255, 255, 255, 0.88);
+    --surface-strong: rgba(255, 255, 255, 0.98);
+    --text: #111827;
+    --muted: #475569;
+    --border: rgba(148, 163, 184, 0.22);
+    --primary: #2563eb;
+    --primary-strong: #1d4ed8;
+    --card: rgba(255, 255, 255, 0.9);
+    --highlight: rgba(37, 99, 235, 0.08);
+    --shadow: rgba(15, 23, 42, 0.08);
 }
 
 * {
@@ -19,7 +52,61 @@ body {
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    background: linear-gradient(180deg, #e9f5ff 0%, #ffffff 100%);
+    position: relative;
+    overflow-x: hidden;
+    background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 24%),
+                radial-gradient(circle at top right, rgba(96, 165, 250, 0.1), transparent 22%),
+                linear-gradient(180deg, var(--bg) 0%, #05070f 40%, #060913 100%);
+    color: var(--text);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.92;
+    background-image:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.18), transparent 8%),
+        radial-gradient(circle at 85% 8%, rgba(96, 165, 250, 0.14), transparent 8%),
+        radial-gradient(circle at 40% 80%, rgba(59, 130, 246, 0.08), transparent 12%),
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 32px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 32px);
+}
+
+#bg-particles {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    display: block;
+    pointer-events: none;
+}
+
+body.light-theme #bg-particles {
+    opacity: 0.75;
+}
+
+body.dark-theme #bg-particles,
+body:not(.light-theme) #bg-particles {
+    opacity: 0.92;
+}
+
+body.light-theme::before,
+body.light-theme {
+    background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.10), transparent 22%),
+                radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 20%),
+                linear-gradient(180deg, #f8fafc 0%, #ffffff 40%, #f3f7fb 100%);
+}
+
+body.light-theme::before {
+    background-image:
+        radial-gradient(circle at 18% 14%, rgba(37, 99, 235, 0.05), transparent 8%),
+        radial-gradient(circle at 82% 12%, rgba(56, 189, 248, 0.04), transparent 8%),
+        repeating-linear-gradient(180deg, rgba(15, 23, 42, 0.025) 0, rgba(15, 23, 42, 0.025) 1px, transparent 1px, transparent 32px),
+        repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.025) 0, rgba(15, 23, 42, 0.025) 1px, transparent 1px, transparent 32px);
 }
 
 img {
@@ -41,33 +128,48 @@ a.contact-button {
     padding: 0.95rem 1.6rem;
     border-radius: 999px;
     border: none;
-    background: #2563eb;
+    background: var(--primary);
     color: #ffffff;
     font-weight: 600;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 12px 30px rgba(56, 189, 248, 0.16);
 }
 
 a.hero-button:hover,
-a.contact-button:hover {
-    background: #1d4ed8;
+a.contact-button:hover,
+button.theme-toggle:hover {
+    background: var(--primary-strong);
     transform: translateY(-2px);
 }
 
-.hero {
-    display: grid;
-    gap: 2rem;
-    padding: 4rem 1.5rem;
-    max-width: 1200px;
-    margin: 0 auto;
+button.theme-toggle {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.8rem 1.2rem;
+    font-size: 0.9rem;
+    margin-left: auto;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
 }
 
-.hero-content {
-    max-width: 640px;
+.hero-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+body.light-theme button.theme-toggle {
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text);
+    border-color: rgba(15, 23, 42, 0.10);
 }
 
 .eyebrow {
     margin: 0 0 1rem;
-    color: #2563eb;
+    color: var(--primary);
     font-weight: 700;
     letter-spacing: 0.15em;
     text-transform: uppercase;
@@ -80,10 +182,51 @@ a.contact-button:hover {
     line-height: 1.05;
 }
 
+.hero-title .name-effect {
+    display: inline-block;
+    position: relative;
+    cursor: default;
+    color: #a5f3fc;
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.9), 0 0 40px rgba(96, 165, 250, 0.35);
+}
+
+.name-effect .letter {
+    display: inline-block;
+    position: relative;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+    will-change: transform;
+    color: #eff6ff;
+    text-shadow: 0 0 16px rgba(56, 189, 248, 0.85);
+}
+
+.name-effect .particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(191, 219, 254, 0.95) 25%, rgba(56, 189, 248, 0.45) 55%, transparent 100%);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+    z-index: 1;
+    mix-blend-mode: screen;
+    filter: blur(1px);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.55), inset 0 0 6px rgba(255, 255, 255, 0.45);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.name-effect .particle.spark {
+    width: 3px;
+    height: 3px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(96, 165, 250, 0.7) 50%, transparent 100%);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.55), inset 0 0 6px rgba(255, 255, 255, 0.35);
+    filter: blur(0.65px);
+}
+
 .hero-copy {
     margin: 0 0 1.8rem;
     max-width: 34rem;
-    color: #475569;
+    color: var(--muted);
     font-size: 1.05rem;
 }
 
@@ -95,9 +238,9 @@ a.contact-button:hover {
 .hero-card {
     padding: 1.5rem;
     border-radius: 24px;
-    background: rgba(255, 255, 255, 0.82);
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
 }
 
 .hero-card h2 {
@@ -107,7 +250,7 @@ a.contact-button:hover {
 
 .hero-card p {
     margin: 0;
-    color: #475569;
+    color: var(--muted);
 }
 
 .section {
@@ -125,13 +268,13 @@ a.contact-button:hover {
 }
 
 .section p {
-    color: #475569;
+    color: var(--muted);
     margin: 0 0 1.5rem;
 }
 
 .section-about,
 .section-contact {
-    background: rgba(37, 99, 235, 0.05);
+    background: var(--surface-soft);
     border-radius: 24px;
 }
 
@@ -144,18 +287,18 @@ a.contact-button:hover {
 .skill-item {
     padding: 1.2rem;
     border-radius: 18px;
-    background: #ffffff;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: var(--surface);
+    border: 1px solid var(--border);
 }
 
 .skill-item strong {
     display: block;
     margin-bottom: 0.5rem;
-    color: #0f172a;
+    color: var(--text);
 }
 
 .skill-item span {
-    color: #475569;
+    color: var(--muted);
 }
 
 .project-list {
@@ -166,9 +309,9 @@ a.contact-button:hover {
 .project-card {
     padding: 1.5rem;
     border-radius: 20px;
-    background: #ffffff;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
 }
 
 .project-card h3 {
@@ -177,7 +320,7 @@ a.contact-button:hover {
 
 .project-card p {
     margin: 0;
-    color: #475569;
+    color: var(--muted);
 }
 
 .contact-content {
@@ -188,7 +331,7 @@ a.contact-button:hover {
 .footer {
     padding: 1.5rem;
     text-align: center;
-    color: #64748b;
+    color: var(--muted);
 }
 
 @media (min-width: 900px) {

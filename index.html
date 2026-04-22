@@ -8,10 +8,14 @@
     <title>Shander | Desenvolvedor Júnior de Aplicações</title>
 </head>
 <body>
+    <canvas id="bg-particles"></canvas>
     <header class="hero">
         <div class="hero-content">
-            <p class="eyebrow">Desenvolvedor Júnior</p>
-            <h1>Olá, eu sou o Shander.</h1>
+            <div class="hero-top">
+                <p class="eyebrow">Desenvolvedor Júnior</p>
+                <button id="theme-toggle" class="theme-toggle" type="button">Modo claro</button>
+            </div>
+            <h1 class="hero-title">Olá, eu sou o <span class="name-effect">Shander</span>.</h1>
             <p class="hero-copy">Crio aplicações web responsivas com foco em interface bonita, código limpo e aprendizado constante.</p>
             <a href="#contact" class="hero-button">Vamos conversar</a>
         </div>
@@ -84,5 +88,175 @@
     <footer class="footer">
         <p>© 2026 Shander · Desenvolvedor Júnior de Aplicações</p>
     </footer>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const storedTheme = localStorage.getItem('themeMode');
+
+        const applyTheme = theme => {
+            if (theme === 'light') {
+                body.classList.add('light-theme');
+                themeToggle.textContent = 'Modo escuro';
+            } else {
+                body.classList.remove('light-theme');
+                themeToggle.textContent = 'Modo claro';
+            }
+            localStorage.setItem('themeMode', theme);
+        };
+
+        if (storedTheme === 'light') {
+            applyTheme('light');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.classList.contains('light-theme') ? 'light' : 'dark';
+            applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+        });
+
+        const nameEffect = document.querySelector('.name-effect');
+
+        if (nameEffect) {
+            const text = nameEffect.textContent;
+            nameEffect.innerHTML = '';
+            const letters = Array.from(text).map(char => {
+                const span = document.createElement('span');
+                span.className = 'letter';
+                span.textContent = char;
+                nameEffect.appendChild(span);
+                return span;
+            });
+
+            const createParticle = (x, y) => {
+                const count = 2 + Math.floor(Math.random() * 4);
+                for (let i = 0; i < count; i++) {
+                    const particle = document.createElement('span');
+                    particle.className = 'particle' + (Math.random() > 0.65 ? ' spark' : '');
+                    particle.style.left = `${x + (Math.random() - 0.5) * 22}px`;
+                    particle.style.top = `${y + (Math.random() - 0.5) * 22}px`;
+                    particle.style.opacity = '1';
+                    const size = 2.5 + Math.random() * 5;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    particle.style.transform = `translate(-50%, -50%) scale(${0.8 + Math.random() * 0.8})`;
+                    nameEffect.appendChild(particle);
+
+                    const dx = (Math.random() - 0.5) * 34;
+                    const dy = (Math.random() - 0.9) * 32;
+                    requestAnimationFrame(() => {
+                        particle.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${0.3 + Math.random() * 1.1})`;
+                        particle.style.opacity = '0';
+                    });
+
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 700 + Math.random() * 420);
+                }
+            };
+
+            const updateLetters = event => {
+                const rect = nameEffect.getBoundingClientRect();
+                const mouseX = event.clientX - rect.left;
+                const mouseY = event.clientY - rect.top;
+
+                letters.forEach(letter => {
+                    const letterRect = letter.getBoundingClientRect();
+                    const centerX = letterRect.left + letterRect.width / 2 - rect.left;
+                    const centerY = letterRect.top + letterRect.height / 2 - rect.top;
+                    const dx = centerX - mouseX;
+                    const dy = centerY - mouseY;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const maxDistance = 120;
+                    const strength = Math.max(0, (maxDistance - distance) / maxDistance);
+                    const moveX = (dx / (distance || 1)) * strength * 6;
+                    const moveY = (dy / (distance || 1)) * strength * 4;
+                    letter.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                });
+
+                if (Math.random() > 0.35) {
+                    const count = 2 + Math.floor(Math.random() * 3);
+                    for (let i = 0; i < count; i++) {
+                        const offsetX = mouseX + (Math.random() - 0.5) * 32;
+                        const offsetY = mouseY + (Math.random() - 0.5) * 24;
+                        createParticle(offsetX, offsetY);
+                    }
+                }
+            };
+
+            nameEffect.addEventListener('mousemove', updateLetters);
+            nameEffect.addEventListener('mouseleave', () => {
+                letters.forEach(letter => {
+                    letter.style.transform = 'translate(0, 0)';
+                });
+            });
+        }
+
+        const canvas = document.getElementById('bg-particles');
+        if (canvas && canvas.getContext) {
+            const ctx = canvas.getContext('2d');
+            const particles = [];
+            const colors = ['rgba(190, 225, 255, 0.9)', 'rgba(145, 235, 255, 0.7)', 'rgba(96, 165, 250, 0.62)'];
+            const particleCount = 90;
+
+            const resizeCanvas = () => {
+                canvas.width = window.innerWidth * window.devicePixelRatio;
+                canvas.height = window.innerHeight * window.devicePixelRatio;
+                canvas.style.width = window.innerWidth + 'px';
+                canvas.style.height = window.innerHeight + 'px';
+                ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+            };
+
+            const createParticle = () => {
+                return {
+                    x: Math.random() * window.innerWidth,
+                    y: window.innerHeight + Math.random() * 120,
+                    radius: 0.8 + Math.random() * 2.6,
+                    alpha: 0.1 + Math.random() * 0.4,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: -0.3 - Math.random() * 0.6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    drift: Math.random() * 0.4 - 0.2,
+                };
+            };
+
+            const initParticles = () => {
+                particles.length = 0;
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(createParticle());
+                }
+            };
+
+            const render = () => {
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                particles.forEach(p => {
+                    p.x += p.vx + Math.sin(p.y * 0.01) * 0.15 + p.drift;
+                    p.y += p.vy;
+                    p.alpha = Math.max(0, p.alpha - 0.0007);
+                    if (p.y < -40 || p.alpha <= 0) {
+                        Object.assign(p, createParticle());
+                        p.y = window.innerHeight + Math.random() * 120;
+                    }
+
+                    ctx.beginPath();
+                    const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 1.8);
+                    gradient.addColorStop(0, p.color);
+                    gradient.addColorStop(0.35, p.color.replace('0.9', '0.18'));
+                    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = gradient;
+                    ctx.arc(p.x, p.y, p.radius * 3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(render);
+            };
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+            resizeCanvas();
+            initParticles();
+            render();
+        }
+    </script>
 </body>
 </html>
